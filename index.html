@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rashi Bevdi's Café — QR Menu & POS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printSection, #printSection * { visibility: visible; }
+      #printSection { position: fixed; inset: 0; background: white; padding: 16px; overflow: visible; }
+    }
+  </style>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen pb-24">
+
+  <!-- TOP HEADER -->
+  <header class="bg-amber-950 text-white px-4 py-3 shadow-md sticky top-0 z-40 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-amber-500 text-amber-950 flex items-center justify-center font-black text-lg shadow">☕</div>
+      <div>
+        <h1 class="text-sm font-bold tracking-wide leading-tight">Rashi Bevdi's Café</h1>
+        <p id="subHeaderText" class="text-[11px] text-amber-300">Scan • Select Table • Order</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="customerViewBtn" class="hidden bg-amber-500 text-amber-950 text-xs font-bold px-3 py-1.5 rounded-lg">🍽️ Menu</button>
+      <button id="staffPortalBtn" class="bg-amber-800 hover:bg-amber-700 text-amber-100 text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-700">
+        🔐 Staff Login
+      </button>
+      <button id="staffLogoutBtn" class="hidden bg-red-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Logout</button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. CUSTOMER MENU VIEW ==================== -->
+  <main id="customerView" class="max-w-4xl mx-auto p-3.5 space-y-4">
+
+    <!-- TABLE SELECTION BANNER -->
+    <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">Welcome! Choose Your Table</span>
+        <p class="text-xs text-stone-500">Select your table number below before placing an order</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="tableSelect" class="border-2 border-amber-500 bg-amber-50 text-amber-950 font-bold text-sm rounded-xl px-3 py-2 focus:outline-none">
+          <option value="">-- Select Table --</option>
+          <option value="Table 1">Table 1</option>
+          <option value="Table 2">Table 2</option>
+          <option value="Table 3">Table 3</option>
+          <option value="Table 4">Table 4</option>
+          <option value="Table 5">Table 5</option>
+          <option value="Table 6">Table 6</option>
+          <option value="Table 7">Table 7</option>
+          <option value="Table 8">Table 8</option>
+          <option value="Takeaway">Takeaway / Parcel</option>
+        </select>
+        <input type="text" id="custNameInput" placeholder="Your Name (Opt.)" class="border border-stone-300 rounded-xl px-3 py-2 text-xs bg-stone-50 w-32 sm:w-40" />
+      </div>
+    </div>
+
+    <!-- ACTIVE ORDER LIVE TRACKER -->
+    <div id="liveOrderTracker" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-emerald-900">✅ Order Sent to Kitchen!</span>
+          <p class="text-[11px] text-emerald-700">Order ID: <b id="trackedOrderId"></b> • <span id="trackedTable"></span></p>
+        </div>
+        <button id="refreshTrackBtn" class="text-xs bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-semibold">↻ Refresh Status</button>
+      </div>
+      <div class="flex items-center justify-between text-xs bg-white rounded-xl px-3 py-2 border border-emerald-200">
+        <span>Kitchen Status: <b id="trackedStatus" class="text-amber-700">Pending</b></span>
+        <span>Bill: <b id="trackedPayment" class="text-red-600">Unpaid</b></span>
+      </div>
+    </div>
+
+    <!-- SEARCH & CATEGORY FILTER -->
+    <div class="space-y-2.5">
+      <input type="text" id="menuSearchInput" placeholder="🔍 Search coffee, burger, pizza, pasta..." class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </div>
+
+    <!-- MENU ITEMS GRID (Responsive: 1 col mobile, 2 cols tablet/laptop) -->
+    <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+  </main>
+
+  <!-- FLOATING CART BAR -->
+  <div id="floatingCartBar" class="hidden fixed bottom-3 inset-x-0 z-30 px-3">
+    <div class="max-w-4xl mx-auto bg-amber-950 text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between border border-amber-700">
+      <div>
+        <span id="cartCountLabel" class="text-xs text-amber-300 font-semibold block">0 Items</span>
+        <span id="cartTotalLabel" class="text-base font-black">₹0</span>
+      </div>
+      <button id="openCartBtn" class="bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow">
+        View Cart & Order →
+      </button>
+    </div>
+  </div>
+
+  <!-- CART & CHECKOUT MODAL -->
+  <div id="cartModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+        <h3 class="text-base font-bold text-stone-900">🛒 Your Order Summary</h3>
+        <button id="closeCartBtn" class="text-stone-400 hover:text-stone-800 font-bold text-sm px-2">✕</button>
+      </div>
+
+      <div id="cartItemsList" class="divide-y divide-stone-100 text-xs"></div>
+
+      <div class="bg-stone-50 rounded-xl p-3 space-y-1.5 text-xs border border-stone-200">
+        <div class="flex justify-between text-stone-600"><span>Table Number</span><b id="modalTableDisplay" class="text-amber-900">Not Selected</b></div>
+        <div class="flex justify-between text-stone-600"><span>Item Subtotal</span><span id="billSubtotal">₹0</span></div>
+        <div class="flex justify-between text-stone-600"><span>GST (5%)</span><span id="billGst">₹0</span></div>
+        <div class="flex justify-between text-sm font-black text-stone-900 border-t border-stone-200 pt-1.5"><span>Grand Total</span><span id="billGrandTotal">₹0</span></div>
+      </div>
+
+      <button id="placeOrderBtn" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-lg active:scale-95">
+        ✅ Confirm & Place Order
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. STAFF LOGIN MODAL ==================== -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-stone-900/85 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-amber-950">Staff Portal Login</h3>
+        <button id="closeLoginBtn" class="text-stone-400 font-bold px-2">✕</button>
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 space-y-0.5">
+        <p class="font-bold">Demo Credentials (For Viva / Testing):</p>
+        <p>• Kitchen Staff: <b>kitchen</b> / <b>1234</b></p>
+        <p>• Billing Counter: <b>counter</b> / <b>1234</b></p>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="font-semibold text-stone-600 block mb-1">Username</label>
+          <input type="text" id="staffUser" placeholder="kitchen or counter" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50" />
+        </div>
+        <div>
+          <label class="font-semibold text-stone-600 block mb-1">Password</label>
+          <input type="password" id="staffPass" placeholder="Enter password" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50" />
+        </div>
+        <p id="staffLoginErr" class="text-red-600 font-semibold text-center hidden"></p>
+      </div>
+      <button id="doStaffLoginBtn" class="w-full py-3 bg-amber-950 text-white font-bold rounded-xl text-sm">Sign In</button>
+    </div>
+  </div>
+
+  <!-- ==================== 3. KITCHEN & BILLING DASHBOARD ==================== -->
+  <section id="staffDashboard" class="hidden max-w-5xl mx-auto p-3.5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl shadow-sm border border-stone-200">
+      <div>
+        <span id="staffRoleBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900"></span>
+        <h2 id="staffDashTitle" class="text-base font-bold text-stone-900 mt-0.5">Live Orders Panel</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="openQrGenBtn" class="hidden bg-amber-500 hover:bg-amber-400 text-amber-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow">
+          📱 Table QR Codes
+        </button>
+        <button id="refreshOrdersBtn" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
+          ↻ Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- REVENUE SUMMARY CARDS (Billing Counter / Admin Only) -->
+    <div id="revenueCards" class="hidden grid grid-cols-3 gap-2.5">
+      <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm">
+        <span class="text-[11px] text-stone-500 font-semibold block">Total Revenue</span>
+        <span id="statRevenue" class="text-lg sm:text-2xl font-black text-emerald-700">₹0</span>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-blue-200 shadow-sm">
+        <span class="text-[11px] text-stone-500 font-semibold block">Total Orders</span>
+        <span id="statOrders" class="text-lg sm:text-2xl font-black text-blue-800">0</span>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-sm">
+        <span class="text-[11px] text-stone-500 font-semibold block">Unpaid Bills</span>
+        <span id="statPendingBills" class="text-lg sm:text-2xl font-black text-amber-700">0</span>
+      </div>
+    </div>
+
+    <!-- ORDERS LIST -->
+    <div id="staffOrdersList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </section>
+
+  <!-- PRINTABLE BILL RECEIPT MODAL -->
+  <div id="receiptModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-3 shadow-2xl">
+      <div id="receiptBody" class="text-xs font-mono space-y-2">
+        <div class="text-center border-b border-dashed border-stone-400 pb-2">
+          <h4 class="font-bold text-sm">Rashi Bevdi's Café</h4>
+          <p class="text-[10px]">Tax Invoice / Customer Receipt</p>
+        </div>
+        <div id="receiptMeta" class="text-[11px] space-y-0.5"></div>
+        <div id="receiptItems" class="border-y border-dashed border-stone-400 py-2 space-y-1"></div>
+        <div id="receiptTotals" class="space-y-0.5 text-right font-bold"></div>
+        <p class="text-center text-[10px] pt-2">Thank you! Visit again ☕</p>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="printTarget('receiptBody')" class="flex-1 py-2 bg-blue-800 text-white rounded-xl text-xs font-bold">🖨️ Print Bill</button>
+        <button id="closeReceiptBtn" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-xs font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE QR CODE GENERATOR MODAL -->
+  <div id="qrGenModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+        <div>
+          <h3 class="text-base font-bold text-amber-950">📱 Table-Wise QR Codes</h3>
+          <p class="text-[11px] text-stone-500">Print and place on each café table for direct ordering</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="printTarget('qrGridPrint')" class="bg-blue-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🖨️ Print All QRs</button>
+          <button id="closeQrGenBtn" class="text-stone-400 hover:text-stone-800 font-bold px-2">✕</button>
+        </div>
+      </div>
+
+      <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs space-y-1">
+        <label class="font-bold text-stone-600 block">Hosted App Base URL (Auto-detected, editable):</label>
+        <div class="flex gap-2">
+          <input type="text" id="baseUrlInput" class="flex-1 border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+          <button id="regenQrBtn" class="bg-amber-950 text-white px-3 py-1.5 rounded-lg font-bold">Update</button>
+        </div>
+      </div>
+
+      <div id="qrGridPrint" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- HIDDEN PRINT CONTAINER -->
+  <div id="printSection" class="hidden"></div>
+
+  <script>
+    // Paste your deployed Google Apps Script Web App URL below (leave blank for built-in Demo Mode)
+    const SCRIPT_URL = "";
+
+    const DEFAULT_MENU = [
+      { id: "M1", name: "Classic Cold Coffee", category: "Beverages", price: 120, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&q=80" },
+      { id: "M2", name: "Cappuccino", category: "Beverages", price: 110, image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500&q=80" },
+      { id: "M3", name: "Iced Peach Tea", category: "Beverages", price: 95, image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&q=80" },
+      { id: "M4", name: "Crispy Paneer Burger", category: "Burgers", price: 150, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80" },
+      { id: "M5", name: "Double Cheese Veg Burger", category: "Burgers", price: 170, image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=500&q=80" },
+      { id: "M6", name: "Margherita Cheese Pizza", category: "Pizza", price: 240, image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&q=80" },
+      { id: "M7", name: "Farmhouse Veggie Pizza", category: "Pizza", price: 290, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80" },
+      { id: "M8", name: "White Sauce Alfredo Pasta", category: "Pasta & Snacks", price: 190, image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?w=500&q=80" },
+      { id: "M9", name: "Peri-Peri French Fries", category: "Pasta & Snacks", price: 110, image: "https://images.unsplash.com/photo-1576107232684-1279f390859f?w=500&q=80" },
+      { id: "M10", name: "Chocolate Brownie & Ice Cream", category: "Desserts", price: 160, image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=500&q=80" }
+    ];
+
+    let menuItems = [...DEFAULT_MENU];
+    let cart = {};
+    let selectedCategory = "All";
+    let staffSession = null;
+    let allOrders = [];
+
+    const $ = id => document.getElementById(id);
+
+    // Auto-select table if URL has ?table=T1 or ?table=Table%201
+    const urlTable = new URLSearchParams(window.location.search).get("table");
+    if (urlTable) {
+      const normalized = urlTable.toUpperCase().startsWith("T") && urlTable.length <= 3
+        ? "Table " + urlTable.slice(1)
+        : urlTable;
+      const opt = [...$('tableSelect').options].find(o => o.value.toLowerCase() === normalized.toLowerCase());
+      if (opt) $('tableSelect').value = opt.value;
+    }
+
+    async function backendCall(payload) {
+      if (!SCRIPT_URL) return localFallbackApi(payload);
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function localFallbackApi(req) {
+      let localOrders = JSON.parse(localStorage.getItem("cafeDemoOrders") || "[]");
+      if (req.action === "getMenu") return { ok: true, menu: DEFAULT_MENU };
+      if (req.action === "placeOrder") {
+        const orderId = "ORD-" + Math.floor(1000 + Math.random() * 9000);
+        const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        localOrders.unshift({
+          orderId, timestamp: ts, tableNo: req.tableNo, customerName: req.customerName || "Guest",
+          items: req.items, subtotal: req.subtotal, gst: req.gst, total: req.total,
+          orderStatus: "Pending", paymentStatus: "Unpaid"
+        });
+        localStorage.setItem("cafeDemoOrders", JSON.stringify(localOrders));
+        return { ok: true, orderId, timestamp: ts };
+      }
+      if (req.action === "staffLogin") {
+        const u = req.username.toLowerCase(), p = req.password;
+        if (u === "kitchen" && p === "1234") return { ok: true, user: { username: "kitchen", role: "Kitchen", name: "Head Chef" } };
+        if (u === "counter" && p === "1234") return { ok: true, user: { username: "counter", role: "Counter", name: "Billing Counter" } };
+        if (u === "admin" && p === "admin123") return { ok: true, user: { username: "admin", role: "Admin", name: "Manager" } };
+        return { ok: false, error: "Invalid Demo Credentials" };
+      }
+      if (req.action === "getOrders") return { ok: true, orders: localOrders };
+      if (req.action === "updateOrderStatus") {
+        localOrders = localOrders.map(o => o.orderId === req.orderId ? {
+          ...o,
+          orderStatus: req.orderStatus || o.orderStatus,
+          paymentStatus: req.paymentStatus || o.paymentStatus
+        } : o);
+        localStorage.setItem("cafeDemoOrders", JSON.stringify(localOrders));
+        return { ok: true };
+      }
+    }
+
+    async function initMenu() {
+      try {
+        const res = await backendCall({ action: "getMenu" });
+        if (res.ok && res.menu && res.menu.length) menuItems = res.menu;
+      } catch (e) {}
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(menuItems.map(i => i.category))];
+      $('categoryTabs').innerHTML = cats.map(c => `
+        <button data-cat="${c}" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border transition ${
+          selectedCategory === c ? "bg-amber-950 text-white border-amber-950" : "bg-white text-stone-700 border-stone-300"
+        }">${c}</button>
+      `).join('');
+      document.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => {
+        selectedCategory = b.dataset.cat;
+        renderCategories();
+        renderMenu();
+      }));
+    }
+
+    function renderMenu() {
+      const q = $('menuSearchInput').value.trim().toLowerCase();
+      const filtered = menuItems.filter(item =>
+        (selectedCategory === "All" || item.category === selectedCategory) &&
+        (item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q))
+      );
+
+      $('menuGrid').innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden flex">
+            <img src="${item.image}" alt="${item.name}" class="w-28 h-28 sm:w-32 sm:h-32 object-cover shrink-0 bg-stone-200" />
+            <div class="p-3 flex-1 flex flex-col justify-between min-w-0">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-amber-700">${item.category}</span>
+                <h3 class="text-sm font-bold text-stone-900 leading-snug line-clamp-2">${item.name}</h3>
+              </div>
+              <div class="flex items-center justify-between pt-2">
+                <span class="text-sm font-black text-stone-900">₹${item.price}</span>
+                ${qty === 0
+                  ? `<button onclick="updateQty('${item.id}', 1)" class="bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs px-3 py-1.5 rounded-xl border border-amber-300">+ Add</button>`
+                  : `<div class="flex items-center gap-2 bg-amber-950 text-white rounded-xl px-2 py-1 text-xs font-bold">
+                       <button onclick="updateQty('${item.id}', -1)" class="px-1.5">−</button>
+                       <span>${qty}</span>
+                       <button onclick="updateQty('${item.id}', 1)" class="px-1.5">+</button>
+                     </div>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateQty = function(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderMenu();
+      updateCartBar();
+    };
+
+    function getCartSummary() {
+      const entries = Object.entries(cart).map(([id, qty]) => {
+        const item = menuItems.find(m => m.id === id);
+        return { id, name: item.name, price: item.price, qty, lineTotal: item.price * qty };
+      });
+      const subtotal = entries.reduce((s, i) => s + i.lineTotal, 0);
+      const gst = Math.round(subtotal * 0.05);
+      return { entries, subtotal, gst, total: subtotal + gst, count: entries.reduce((s, i) => s + i.qty, 0) };
+    }
+
+    function updateCartBar() {
+      const { count, total } = getCartSummary();
+      $('floatingCartBar').classList.toggle('hidden', count === 0);
+      $('cartCountLabel').innerText = `${count} ${count === 1 ? 'Item' : 'Items'} Added`;
+      $('cartTotalLabel').innerText = `₹${total}`;
+    }
+
+    function openCartModal() {
+      const { entries, subtotal, gst, total } = getCartSummary();
+      $('modalTableDisplay').innerText = $('tableSelect').value || "⚠️ Not Selected";
+      $('cartItemsList').innerHTML = entries.map(i => `
+        <div class="py-2 flex items-center justify-between">
+          <div><p class="font-bold text-stone-800">${i.name}</p><span class="text-stone-500">₹${i.price} × ${i.qty}</span></div>
+          <span class="font-bold">₹${i.lineTotal}</span>
+        </div>
+      `).join('');
+      $('billSubtotal').innerText = `₹${subtotal}`;
+      $('billGst').innerText = `₹${gst}`;
+      $('billGrandTotal').innerText = `₹${total}`;
+      $('cartModal').classList.remove('hidden');
+    }
+
+    async function placeOrder() {
+      const tableNo = $('tableSelect').value;
+      if (!tableNo) {
+        alert("Please select your Table Number first!");
+        $('cartModal').classList.add('hidden');
+        $('tableSelect').focus();
+        return;
+      }
+      const { entries, subtotal, gst, total } = getCartSummary();
+      if (!entries.length) return;
+
+      const btn = $('placeOrderBtn');
+      btn.disabled = true; btn.innerText = "Sending to Kitchen...";
+      try {
+        const res = await backendCall({
+          action: "placeOrder",
+          tableNo,
+          customerName: $('custNameInput').value.trim(),
+          items: entries,
+          subtotal, gst, total
+        });
+        if (res.ok) {
+          cart = {};
+          updateCartBar();
+          renderMenu();
+          $('cartModal').classList.add('hidden');
+          localStorage.setItem("lastCustomerOrderId", res.orderId);
+          $('trackedOrderId').innerText = res.orderId;
+          $('trackedTable').innerText = tableNo;
+          $('trackedStatus').innerText = "Pending";
+          $('trackedPayment').innerText = "Unpaid";
+          $('liveOrderTracker').classList.remove('hidden');
+          alert(`Order Placed! Your Order ID is ${res.orderId}`);
+        }
+      } catch (e) {
+        alert("Error placing order.");
+      } finally {
+        btn.disabled = false; btn.innerText = "✅ Confirm & Place Order";
+      }
+    }
+
+    async function refreshCustomerTrack() {
+      const oid = localStorage.getItem("lastCustomerOrderId");
+      if (!oid) return;
+      const res = await backendCall({ action: "getOrders" });
+      if (res.ok) {
+        const found = res.orders.find(o => o.orderId === oid);
+        if (found) {
+          $('trackedStatus').innerText = found.orderStatus;
+          $('trackedPayment').innerText = found.paymentStatus;
+        }
+      }
+    }
+
+    // ==================== STAFF / KITCHEN / BILLING LOGIC ====================
+    async function handleStaffLogin() {
+      const u = $('staffUser').value.trim(), p = $('staffPass').value.trim();
+      $('staffLoginErr').classList.add('hidden');
+      const res = await backendCall({ action: "staffLogin", username: u, password: p });
+      if (!res.ok) {
+        $('staffLoginErr').innerText = res.error;
+        $('staffLoginErr').classList.remove('hidden');
+        return;
+      }
+      staffSession = res.user;
+      $('loginModal').classList.add('hidden');
+      $('customerView').classList.add('hidden');
+      $('floatingCartBar').classList.add('hidden');
+      $('staffDashboard').classList.remove('hidden');
+      $('staffPortalBtn').classList.add('hidden');
+      $('customerViewBtn').classList.remove('hidden');
+      $('staffLogoutBtn').classList.remove('hidden');
+
+      const isBilling = staffSession.role === "Counter" || staffSession.role === "Admin";
+      $('staffRoleBadge').innerText = `${staffSession.role} Panel`;
+      $('staffDashTitle').innerText = isBilling ? "Billing Counter & Live Revenue" : "Kitchen Display System (KDS)";
+      $('revenueCards').classList.toggle('hidden', !isBilling);
+      $('openQrGenBtn').classList.toggle('hidden', !isBilling);
+      loadStaffOrders();
+    }
+
+    async function loadStaffOrders() {
+      const res = await backendCall({ action: "getOrders" });
+      if (!res.ok) return;
+      allOrders = res.orders;
+
+      const isBilling = staffSession && (staffSession.role === "Counter" || staffSession.role === "Admin");
+      if (isBilling) {
+        const paidTotal = allOrders.filter(o => o.paymentStatus === "Paid").reduce((s, o) => s + o.total, 0);
+        const unpaidCount = allOrders.filter(o => o.paymentStatus !== "Paid").length;
+        $('statRevenue').innerText = `₹${paidTotal}`;
+        $('statOrders').innerText = allOrders.length;
+        $('statPendingBills').innerText = unpaidCount;
+      }
+
+      if (!allOrders.length) {
+        $('staffOrdersList').innerHTML = `<p class="text-stone-400 text-xs text-center py-8 col-span-full">No orders yet.</p>`;
+        return;
+      }
+
+      $('staffOrdersList').innerHTML = allOrders.map(o => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+            <div>
+              <span class="bg-amber-950 text-white font-bold px-2 py-0.5 rounded">${o.tableNo}</span>
+              <span class="font-mono font-bold text-stone-700 ml-1.5">${o.orderId}</span>
+            </div>
+            <span class="text-[11px] text-stone-400">${o.timestamp}</span>
+          </div>
+
+          <div class="space-y-1">
+            ${o.items.map(it => `<div class="flex justify-between"><span><b>${it.qty}×</b> ${it.name}</span><span>₹${it.lineTotal}</span></div>`).join('')}
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+            <div>
+              <span class="px-2 py-0.5 rounded font-bold text-[10px] ${o.orderStatus === 'Served' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${o.orderStatus}</span>
+              <span class="px-2 py-0.5 rounded font-bold text-[10px] ml-1 ${o.paymentStatus === 'Paid' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-700'}">${o.paymentStatus}</span>
+            </div>
+            <span class="text-sm font-black">₹${o.total}</span>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            ${o.orderStatus !== 'Served'
+              ? `<button onclick="changeStatus('${o.orderId}', 'Served', null)" class="flex-1 py-2 bg-amber-600 text-white font-bold rounded-xl">👨‍🍳 Mark Ready / Served</button>`
+              : ''}
+            ${isBilling && o.paymentStatus !== 'Paid'
+              ? `<button onclick="changeStatus('${o.orderId}', null, 'Paid')" class="flex-1 py-2 bg-emerald-600 text-white font-bold rounded-xl">💵 Mark Paid</button>`
+              : ''}
+            ${isBilling
+              ? `<button onclick="openReceipt('${o.orderId}')" class="px-3 py-2 bg-stone-800 text-white font-bold rounded-xl">🧾 Bill</button>`
+              : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.changeStatus = async function(orderId, orderStatus, paymentStatus) {
+      await backendCall({ action: "updateOrderStatus", orderId, orderStatus, paymentStatus });
+      loadStaffOrders();
+    };
+
+    window.openReceipt = function(orderId) {
+      const o = allOrders.find(x => x.orderId === orderId);
+      if (!o) return;
+      $('receiptMeta').innerHTML = `
+        <div>Order: <b>${o.orderId}</b> | Table: <b>${o.tableNo}</b></div>
+        <div>Customer: ${o.customerName} | ${o.timestamp}</div>
+      `;
+      $('receiptItems').innerHTML = o.items.map(i => `
+        <div class="flex justify-between"><span>${i.name} x${i.qty}</span><span>₹${i.lineTotal}</span></div>
+      `).join('');
+      $('receiptTotals').innerHTML = `
+        <div>Subtotal: ₹${o.subtotal}</div>
+        <div>GST (5%): ₹${o.gst}</div>
+        <div class="text-sm pt-1">TOTAL: ₹${o.total} (${o.paymentStatus})</div>
+      `;
+      $('receiptModal').classList.remove('hidden');
+    };
+
+    // ==================== TABLE QR CODE GENERATOR ====================
+    function renderTableQRs() {
+      const base = $('baseUrlInput').value.trim().split('?')[0];
+      const tables = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"];
+      $('qrGridPrint').innerHTML = tables.map((t, idx) => {
+        const fullUrl = `${base}?table=${t}`;
+        const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(fullUrl)}`;
+        return `
+          <div class="border-2 border-amber-900 rounded-2xl p-3 text-center bg-white space-y-1.5">
+            <span class="bg-amber-950 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">TABLE ${idx + 1}</span>
+            <img src="${qrApi}" alt="QR Table ${idx + 1}" class="w-32 h-32 mx-auto" />
+            <p class="text-[10px] font-bold text-stone-700">Scan to Order Food</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.printTarget = function(elementId) {
+      const el = $(elementId);
+      if (!el) return;
+      $('printSection').innerHTML = el.outerHTML;
+      $('printSection').classList.remove('hidden');
+      window.print();
+      $('printSection').classList.add('hidden');
+    };
+
+    // Event Listeners
+    $('menuSearchInput').addEventListener('input', renderMenu);
+    $('openCartBtn').addEventListener('click', openCartModal);
+    $('closeCartBtn').addEventListener('click', () => $('cartModal').classList.add('hidden'));
+    $('placeOrderBtn').addEventListener('click', placeOrder);
+    $('refreshTrackBtn').addEventListener('click', refreshCustomerTrack);
+
+    $('staffPortalBtn').addEventListener('click', () => $('loginModal').classList.remove('hidden'));
+    $('closeLoginBtn').addEventListener('click', () => $('loginModal').classList.add('hidden'));
+    $('doStaffLoginBtn').addEventListener('click', handleStaffLogin);
+    $('staffPass').addEventListener('keydown', e => { if (e.key === 'Enter') handleStaffLogin(); });
+    $('refreshOrdersBtn').addEventListener('click', loadStaffOrders);
+    $('closeReceiptBtn').addEventListener('click', () => $('receiptModal').classList.add('hidden'));
+
+    $('openQrGenBtn').addEventListener('click', () => {
+      $('baseUrlInput').value = window.location.href.split('?')[0];
+      renderTableQRs();
+      $('qrGenModal').classList.remove('hidden');
+    });
+    $('regenQrBtn').addEventListener('click', renderTableQRs);
+    $('closeQrGenBtn').addEventListener('click', () => $('qrGenModal').classList.add('hidden'));
+
+    $('customerViewBtn').addEventListener('click', () => {
+      $('staffDashboard').classList.add('hidden');
+      $('customerView').classList.remove('hidden');
+      updateCartBar();
+    });
+    $('staffLogoutBtn').addEventListener('click', () => {
+      staffSession = null;
+      $('staffDashboard').classList.add('hidden');
+      $('customerView').classList.remove('hidden');
+      $('staffPortalBtn').classList.remove('hidden');
+      $('customerViewBtn').classList.add('hidden');
+      $('staffLogoutBtn').classList.add('hidden');
+      updateCartBar();
+    });
+
+    initMenu();
+  </script>
+</body>
+</html>
