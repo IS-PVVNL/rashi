@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rashi Bevdi's Café — QR Menu & POS</title>
+  <title>Pink Broccoli Cafe — QR Menu & POS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
@@ -16,23 +16,24 @@
     }
   </style>
 </head>
-<body class="bg-stone-100 text-stone-800 font-sans min-h-screen pb-24">
+<body class="bg-pink-50/70 text-rose-950 font-sans min-h-screen pb-24">
 
-  <!-- TOP HEADER -->
-  <header class="bg-amber-950 text-white px-4 py-3 shadow-md sticky top-0 z-40 flex items-center justify-between">
+  <!-- TOP HEADER (Pastel Pink & Berry Maroon Theme) -->
+  <header class="bg-gradient-to-r from-rose-900 via-pink-800 to-rose-900 text-white px-4 py-2.5 shadow-md sticky top-0 z-40 flex items-center justify-between">
     <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-amber-500 text-amber-950 flex items-center justify-center font-black text-lg shadow">☕</div>
+      <img src="logo.png" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='flex';" alt="Pink Broccoli Cafe" class="w-11 h-11 rounded-full object-cover bg-pink-100 p-0.5 border-2 border-pink-300 shadow" />
+      <div id="fallbackLogo" class="hidden w-10 h-10 rounded-full bg-pink-200 text-rose-900 items-center justify-center font-black text-lg border-2 border-pink-300">🥦</div>
       <div>
-        <h1 class="text-sm font-bold tracking-wide leading-tight">Rashi Bevdi's Café</h1>
-        <p id="subHeaderText" class="text-[11px] text-amber-300">Scan • Select Table • Order</p>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-wide leading-tight text-pink-50">Pink Broccoli Cafe</h1>
+        <p id="subHeaderText" class="text-[11px] text-pink-200">Scan • Select Table • Order</p>
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button id="customerViewBtn" class="hidden bg-amber-500 text-amber-950 text-xs font-bold px-3 py-1.5 rounded-lg">🍽️ Menu</button>
-      <button id="staffPortalBtn" class="bg-amber-800 hover:bg-amber-700 text-amber-100 text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-700">
+      <button id="customerViewBtn" class="hidden bg-pink-200 text-rose-950 text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm">🍽️ Menu</button>
+      <button id="staffPortalBtn" class="bg-white/15 hover:bg-white/25 text-pink-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-pink-300/40 backdrop-blur-sm">
         🔐 Staff Login
       </button>
-      <button id="staffLogoutBtn" class="hidden bg-red-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Logout</button>
+      <button id="staffLogoutBtn" class="hidden bg-rose-950 text-pink-100 text-xs font-semibold px-3 py-1.5 rounded-xl border border-pink-400/30">Logout</button>
     </div>
   </header>
 
@@ -40,13 +41,16 @@
   <main id="customerView" class="max-w-4xl mx-auto p-3.5 space-y-4">
 
     <!-- TABLE SELECTION BANNER -->
-    <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">Welcome! Choose Your Table</span>
-        <p class="text-xs text-stone-500">Select your table number below before placing an order</p>
+    <div class="bg-white rounded-3xl shadow-sm border-2 border-pink-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="logo.png" onerror="this.style.display='none'" alt="Logo" class="hidden sm:block w-14 h-14 rounded-2xl object-cover border border-pink-200 bg-pink-50 shrink-0" />
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-pink-700 block">Welcome to Pink Broccoli Cafe 💕</span>
+          <p class="text-xs text-rose-800/75">Select your table number below before ordering</p>
+        </div>
       </div>
       <div class="flex items-center gap-2">
-        <select id="tableSelect" class="border-2 border-amber-500 bg-amber-50 text-amber-950 font-bold text-sm rounded-xl px-3 py-2 focus:outline-none">
+        <select id="tableSelect" class="border-2 border-pink-400 bg-pink-50 text-rose-950 font-bold text-sm rounded-2xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-400">
           <option value="">-- Select Table --</option>
           <option value="Table 1">Table 1</option>
           <option value="Table 2">Table 2</option>
@@ -58,124 +62,127 @@
           <option value="Table 8">Table 8</option>
           <option value="Takeaway">Takeaway / Parcel</option>
         </select>
-        <input type="text" id="custNameInput" placeholder="Your Name (Opt.)" class="border border-stone-300 rounded-xl px-3 py-2 text-xs bg-stone-50 w-32 sm:w-40" />
+        <input type="text" id="custNameInput" placeholder="Your Name (Opt.)" class="border border-pink-200 rounded-2xl px-3 py-2 text-xs bg-pink-50/40 w-32 sm:w-40 focus:outline-none focus:border-pink-400" />
       </div>
     </div>
 
     <!-- ACTIVE ORDER LIVE TRACKER -->
-    <div id="liveOrderTracker" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2">
+    <div id="liveOrderTracker" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3.5 space-y-2">
       <div class="flex items-center justify-between">
         <div>
           <span class="text-xs font-bold text-emerald-900">✅ Order Sent to Kitchen!</span>
           <p class="text-[11px] text-emerald-700">Order ID: <b id="trackedOrderId"></b> • <span id="trackedTable"></span></p>
         </div>
-        <button id="refreshTrackBtn" class="text-xs bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-semibold">↻ Refresh Status</button>
+        <button id="refreshTrackBtn" class="text-xs bg-emerald-700 text-white px-2.5 py-1 rounded-xl font-semibold">↻ Refresh Status</button>
       </div>
       <div class="flex items-center justify-between text-xs bg-white rounded-xl px-3 py-2 border border-emerald-200">
-        <span>Kitchen Status: <b id="trackedStatus" class="text-amber-700">Pending</b></span>
-        <span>Bill: <b id="trackedPayment" class="text-red-600">Unpaid</b></span>
+        <span>Kitchen Status: <b id="trackedStatus" class="text-pink-700">Pending</b></span>
+        <span>Bill: <b id="trackedPayment" class="text-rose-600">Unpaid</b></span>
       </div>
     </div>
 
     <!-- SEARCH & CATEGORY FILTER -->
     <div class="space-y-2.5">
-      <input type="text" id="menuSearchInput" placeholder="🔍 Search coffee, burger, pizza, pasta..." class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      <input type="text" id="menuSearchInput" placeholder="🔍 Search coffee, burger, pizza, pasta, brownie..." class="w-full bg-white border border-pink-200 rounded-2xl px-4 py-2.5 text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
       <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </div>
 
-    <!-- MENU ITEMS GRID (Responsive: 1 col mobile, 2 cols tablet/laptop) -->
+    <!-- MENU ITEMS GRID -->
     <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
   </main>
 
   <!-- FLOATING CART BAR -->
   <div id="floatingCartBar" class="hidden fixed bottom-3 inset-x-0 z-30 px-3">
-    <div class="max-w-4xl mx-auto bg-amber-950 text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between border border-amber-700">
+    <div class="max-w-4xl mx-auto bg-gradient-to-r from-rose-900 to-pink-800 text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center justify-between border border-pink-400/40">
       <div>
-        <span id="cartCountLabel" class="text-xs text-amber-300 font-semibold block">0 Items</span>
+        <span id="cartCountLabel" class="text-xs text-pink-200 font-semibold block">0 Items</span>
         <span id="cartTotalLabel" class="text-base font-black">₹0</span>
       </div>
-      <button id="openCartBtn" class="bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow">
+      <button id="openCartBtn" class="bg-pink-200 hover:bg-pink-100 text-rose-950 font-extrabold text-xs px-4 py-2.5 rounded-xl shadow">
         View Cart & Order →
       </button>
     </div>
   </div>
 
   <!-- CART & CHECKOUT MODAL -->
-  <div id="cartModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
-        <h3 class="text-base font-bold text-stone-900">🛒 Your Order Summary</h3>
-        <button id="closeCartBtn" class="text-stone-400 hover:text-stone-800 font-bold text-sm px-2">✕</button>
+  <div id="cartModal" class="hidden fixed inset-0 bg-rose-950/70 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-xs">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl border-t-4 border-pink-400">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-2.5">
+        <h3 class="text-base font-extrabold text-rose-950">🛒 Your Order Summary</h3>
+        <button id="closeCartBtn" class="text-rose-400 hover:text-rose-800 font-bold text-sm px-2">✕</button>
       </div>
 
-      <div id="cartItemsList" class="divide-y divide-stone-100 text-xs"></div>
+      <div id="cartItemsList" class="divide-y divide-pink-100 text-xs"></div>
 
-      <div class="bg-stone-50 rounded-xl p-3 space-y-1.5 text-xs border border-stone-200">
-        <div class="flex justify-between text-stone-600"><span>Table Number</span><b id="modalTableDisplay" class="text-amber-900">Not Selected</b></div>
-        <div class="flex justify-between text-stone-600"><span>Item Subtotal</span><span id="billSubtotal">₹0</span></div>
-        <div class="flex justify-between text-stone-600"><span>GST (5%)</span><span id="billGst">₹0</span></div>
-        <div class="flex justify-between text-sm font-black text-stone-900 border-t border-stone-200 pt-1.5"><span>Grand Total</span><span id="billGrandTotal">₹0</span></div>
+      <div class="bg-pink-50/80 rounded-2xl p-3.5 space-y-1.5 text-xs border border-pink-200">
+        <div class="flex justify-between text-rose-800"><span>Table Number</span><b id="modalTableDisplay" class="text-pink-700">Not Selected</b></div>
+        <div class="flex justify-between text-rose-800"><span>Item Subtotal</span><span id="billSubtotal">₹0</span></div>
+        <div class="flex justify-between text-rose-800"><span>GST (5%)</span><span id="billGst">₹0</span></div>
+        <div class="flex justify-between text-sm font-black text-rose-950 border-t border-pink-200 pt-1.5"><span>Grand Total</span><span id="billGrandTotal">₹0</span></div>
       </div>
 
-      <button id="placeOrderBtn" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-lg active:scale-95">
-        ✅ Confirm & Place Order
+      <button id="placeOrderBtn" class="w-full py-3.5 bg-gradient-to-r from-pink-600 to-rose-700 hover:from-pink-700 hover:to-rose-800 text-white font-bold rounded-2xl text-sm shadow-lg active:scale-95">
+        💖 Confirm & Place Order
       </button>
     </div>
   </div>
 
   <!-- ==================== 2. STAFF LOGIN MODAL ==================== -->
-  <div id="loginModal" class="hidden fixed inset-0 bg-stone-900/85 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+  <div id="loginModal" class="hidden fixed inset-0 bg-rose-950/85 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-5 space-y-4 border-2 border-pink-200">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-amber-950">Staff Portal Login</h3>
-        <button id="closeLoginBtn" class="text-stone-400 font-bold px-2">✕</button>
+        <div class="flex items-center gap-2">
+          <img src="logo.png" onerror="this.style.display='none'" class="w-8 h-8 rounded-full object-cover border border-pink-300" />
+          <h3 class="text-base font-extrabold text-rose-950">Staff Portal Login</h3>
+        </div>
+        <button id="closeLoginBtn" class="text-rose-400 font-bold px-2">✕</button>
       </div>
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 space-y-0.5">
-        <p class="font-bold">Demo Credentials (🤧):</p>
+      <div class="bg-pink-50 border border-pink-200 rounded-2xl p-2.5 text-[11px] text-rose-900 space-y-0.5">
+        <p class="font-bold">Staff Credentials:</p>
         <p>• Kitchen Staff: <b>kitchen</b> / <b>1234</b></p>
         <p>• Billing Counter: <b>counter</b> / <b>1234</b></p>
       </div>
       <div class="space-y-2.5 text-xs">
         <div>
-          <label class="font-semibold text-stone-600 block mb-1">Username</label>
-          <input type="text" id="staffUser" placeholder="kitchen or counter" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50" />
+          <label class="font-semibold text-rose-800 block mb-1">Username</label>
+          <input type="text" id="staffUser" placeholder="kitchen or counter" class="w-full border border-pink-200 rounded-xl px-3 py-2.5 bg-pink-50/40" />
         </div>
         <div>
-          <label class="font-semibold text-stone-600 block mb-1">Password</label>
-          <input type="password" id="staffPass" placeholder="Enter password" class="w-full border border-stone-300 rounded-xl px-3 py-2.5 bg-stone-50" />
+          <label class="font-semibold text-rose-800 block mb-1">Password</label>
+          <input type="password" id="staffPass" placeholder="Enter password" class="w-full border border-pink-200 rounded-xl px-3 py-2.5 bg-pink-50/40" />
         </div>
         <p id="staffLoginErr" class="text-red-600 font-semibold text-center hidden"></p>
       </div>
-      <button id="doStaffLoginBtn" class="w-full py-3 bg-amber-950 text-white font-bold rounded-xl text-sm">Sign In</button>
+      <button id="doStaffLoginBtn" class="w-full py-3 bg-rose-900 hover:bg-rose-800 text-white font-bold rounded-xl text-sm">Sign In</button>
     </div>
   </div>
 
   <!-- ==================== 3. KITCHEN & BILLING DASHBOARD ==================== -->
   <section id="staffDashboard" class="hidden max-w-5xl mx-auto p-3.5 space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl shadow-sm border border-stone-200">
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-3xl shadow-sm border border-pink-200">
       <div>
-        <span id="staffRoleBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900"></span>
-        <h2 id="staffDashTitle" class="text-base font-bold text-stone-900 mt-0.5">Live Orders Panel</h2>
+        <span id="staffRoleBadge" class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-pink-100 text-rose-900"></span>
+        <h2 id="staffDashTitle" class="text-base font-extrabold text-rose-950 mt-0.5">Live Orders Panel</h2>
       </div>
       <div class="flex items-center gap-2">
-        <button id="openQrGenBtn" class="hidden bg-amber-500 hover:bg-amber-400 text-amber-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow">
+        <button id="openQrGenBtn" class="hidden bg-pink-200 hover:bg-pink-300 text-rose-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
           📱 Table QR Codes
         </button>
-        <button id="refreshOrdersBtn" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
+        <button id="refreshOrdersBtn" class="bg-rose-800 hover:bg-rose-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
           ↻ Refresh
         </button>
       </div>
     </div>
 
-    <!-- REVENUE SUMMARY CARDS (Billing Counter / Admin Only) -->
+    <!-- REVENUE SUMMARY CARDS -->
     <div id="revenueCards" class="hidden grid grid-cols-3 gap-2.5">
       <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 shadow-sm">
         <span class="text-[11px] text-stone-500 font-semibold block">Total Revenue</span>
         <span id="statRevenue" class="text-lg sm:text-2xl font-black text-emerald-700">₹0</span>
       </div>
-      <div class="bg-white p-3.5 rounded-2xl border border-blue-200 shadow-sm">
+      <div class="bg-white p-3.5 rounded-2xl border border-pink-200 shadow-sm">
         <span class="text-[11px] text-stone-500 font-semibold block">Total Orders</span>
-        <span id="statOrders" class="text-lg sm:text-2xl font-black text-blue-800">0</span>
+        <span id="statOrders" class="text-lg sm:text-2xl font-black text-rose-800">0</span>
       </div>
       <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-sm">
         <span class="text-[11px] text-stone-500 font-semibold block">Unpaid Bills</span>
@@ -190,18 +197,18 @@
   <!-- PRINTABLE BILL RECEIPT MODAL -->
   <div id="receiptModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 space-y-3 shadow-2xl">
-      <div id="receiptBody" class="text-xs font-mono space-y-2">
+      <div id="receiptBody" class="text-xs font-mono space-y-2 text-stone-900">
         <div class="text-center border-b border-dashed border-stone-400 pb-2">
-          <h4 class="font-bold text-sm">Rashi Bevdi's Café</h4>
+          <h4 class="font-bold text-sm">PINK BROCCOLI CAFE</h4>
           <p class="text-[10px]">Tax Invoice / Customer Receipt</p>
         </div>
         <div id="receiptMeta" class="text-[11px] space-y-0.5"></div>
         <div id="receiptItems" class="border-y border-dashed border-stone-400 py-2 space-y-1"></div>
         <div id="receiptTotals" class="space-y-0.5 text-right font-bold"></div>
-        <p class="text-center text-[10px] pt-2">Thank you! Visit again ☕</p>
+        <p class="text-center text-[10px] pt-2">Thank you! Visit again 💕</p>
       </div>
       <div class="flex gap-2 pt-1">
-        <button onclick="printTarget('receiptBody')" class="flex-1 py-2 bg-blue-800 text-white rounded-xl text-xs font-bold">🖨️ Print Bill</button>
+        <button onclick="printTarget('receiptBody')" class="flex-1 py-2 bg-rose-800 text-white rounded-xl text-xs font-bold">🖨️ Print Bill</button>
         <button id="closeReceiptBtn" class="px-4 py-2 bg-stone-200 text-stone-800 rounded-xl text-xs font-bold">Close</button>
       </div>
     </div>
@@ -209,23 +216,23 @@
 
   <!-- TABLE QR CODE GENERATOR MODAL -->
   <div id="qrGenModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-2.5">
         <div>
-          <h3 class="text-base font-bold text-amber-950">📱 Table-Wise QR Codes</h3>
-          <p class="text-[11px] text-stone-500">Print and place on each café table for direct ordering</p>
+          <h3 class="text-base font-extrabold text-rose-950">📱 Pink Broccoli Cafe — Table QRs</h3>
+          <p class="text-[11px] text-rose-700/80">Print and place on each café table for direct ordering</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="printTarget('qrGridPrint')" class="bg-blue-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🖨️ Print All QRs</button>
-          <button id="closeQrGenBtn" class="text-stone-400 hover:text-stone-800 font-bold px-2">✕</button>
+          <button onclick="printTarget('qrGridPrint')" class="bg-rose-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🖨️ Print All QRs</button>
+          <button id="closeQrGenBtn" class="text-rose-400 hover:text-rose-800 font-bold px-2">✕</button>
         </div>
       </div>
 
-      <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs space-y-1">
-        <label class="font-bold text-stone-600 block">Hosted App Base URL (Auto-detected, editable):</label>
+      <div class="bg-pink-50 border border-pink-200 rounded-xl p-2.5 text-xs space-y-1">
+        <label class="font-bold text-rose-900 block">Hosted App Base URL (Auto-detected):</label>
         <div class="flex gap-2">
-          <input type="text" id="baseUrlInput" class="flex-1 border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
-          <button id="regenQrBtn" class="bg-amber-950 text-white px-3 py-1.5 rounded-lg font-bold">Update</button>
+          <input type="text" id="baseUrlInput" class="flex-1 border border-pink-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+          <button id="regenQrBtn" class="bg-rose-900 text-white px-3 py-1.5 rounded-lg font-bold">Update</button>
         </div>
       </div>
 
@@ -237,20 +244,20 @@
   <div id="printSection" class="hidden"></div>
 
   <script>
-    // Paste your deployed Google Apps Script Web App URL below (leave blank for built-in Demo Mode)
-    const SCRIPT_URL = "";
+    // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0OhsPDZd-ab-8U2igTmZHgMzuKlrMdH0mX5syiKNKEQTuwvkSH27bwyLYVK33m2XCuw/exec";
 
     const DEFAULT_MENU = [
-      { id: "M1", name: "Classic Cold Coffee", category: "Beverages", price: 120, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&q=80" },
-      { id: "M2", name: "Cappuccino", category: "Beverages", price: 110, image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500&q=80" },
-      { id: "M3", name: "Iced Peach Tea", category: "Beverages", price: 95, image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&q=80" },
+      { id: "M1", name: "Strawberry Rose Cold Coffee", category: "Beverages", price: 140, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&q=80" },
+      { id: "M2", name: "Velvet Cappuccino", category: "Beverages", price: 120, image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500&q=80" },
+      { id: "M3", name: "Pink Peach Iced Tea", category: "Beverages", price: 105, image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&q=80" },
       { id: "M4", name: "Crispy Paneer Burger", category: "Burgers", price: 150, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80" },
-      { id: "M5", name: "Double Cheese Veg Burger", category: "Burgers", price: 170, image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=500&q=80" },
+      { id: "M5", name: "Double Cheese Veg Burger", category: "Burgers", price: 175, image: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=500&q=80" },
       { id: "M6", name: "Margherita Cheese Pizza", category: "Pizza", price: 240, image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&q=80" },
-      { id: "M7", name: "Farmhouse Veggie Pizza", category: "Pizza", price: 290, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80" },
-      { id: "M8", name: "White Sauce Alfredo Pasta", category: "Pasta & Snacks", price: 190, image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?w=500&q=80" },
-      { id: "M9", name: "Peri-Peri French Fries", category: "Pasta & Snacks", price: 110, image: "https://images.unsplash.com/photo-1576107232684-1279f390859f?w=500&q=80" },
-      { id: "M10", name: "Chocolate Brownie & Ice Cream", category: "Desserts", price: 160, image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=500&q=80" }
+      { id: "M7", name: "Farmhouse Broccoli & Veggie Pizza", category: "Pizza", price: 295, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80" },
+      { id: "M8", name: "Pink Sauce Alfredo Pasta", category: "Pasta & Snacks", price: 195, image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?w=500&q=80" },
+      { id: "M9", name: "Peri-Peri French Fries", category: "Pasta & Snacks", price: 115, image: "https://images.unsplash.com/photo-1576107232684-1279f390859f?w=500&q=80" },
+      { id: "M10", name: "Cherry Cupcake & Brownie Sundae", category: "Desserts", price: 165, image: "https://images.unsplash.com/photo-1564355808539-22fda35bed7e?w=500&q=80" }
     ];
 
     let menuItems = [...DEFAULT_MENU];
@@ -261,7 +268,6 @@
 
     const $ = id => document.getElementById(id);
 
-    // Auto-select table if URL has ?table=T1 or ?table=Table%201
     const urlTable = new URLSearchParams(window.location.search).get("table");
     if (urlTable) {
       const normalized = urlTable.toUpperCase().startsWith("T") && urlTable.length <= 3
@@ -282,17 +288,17 @@
     }
 
     function localFallbackApi(req) {
-      let localOrders = JSON.parse(localStorage.getItem("cafeDemoOrders") || "[]");
+      let localOrders = JSON.parse(localStorage.getItem("pinkBroccoliDemoOrders") || "[]");
       if (req.action === "getMenu") return { ok: true, menu: DEFAULT_MENU };
       if (req.action === "placeOrder") {
-        const orderId = "ORD-" + Math.floor(1000 + Math.random() * 9000);
+        const orderId = "PBC-" + Math.floor(1000 + Math.random() * 9000);
         const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         localOrders.unshift({
           orderId, timestamp: ts, tableNo: req.tableNo, customerName: req.customerName || "Guest",
           items: req.items, subtotal: req.subtotal, gst: req.gst, total: req.total,
           orderStatus: "Pending", paymentStatus: "Unpaid"
         });
-        localStorage.setItem("cafeDemoOrders", JSON.stringify(localOrders));
+        localStorage.setItem("pinkBroccoliDemoOrders", JSON.stringify(localOrders));
         return { ok: true, orderId, timestamp: ts };
       }
       if (req.action === "staffLogin") {
@@ -300,7 +306,7 @@
         if (u === "kitchen" && p === "1234") return { ok: true, user: { username: "kitchen", role: "Kitchen", name: "Head Chef" } };
         if (u === "counter" && p === "1234") return { ok: true, user: { username: "counter", role: "Counter", name: "Billing Counter" } };
         if (u === "admin" && p === "admin123") return { ok: true, user: { username: "admin", role: "Admin", name: "Manager" } };
-        return { ok: false, error: "Invalid Demo Credentials" };
+        return { ok: false, error: "Invalid Credentials" };
       }
       if (req.action === "getOrders") return { ok: true, orders: localOrders };
       if (req.action === "updateOrderStatus") {
@@ -309,7 +315,7 @@
           orderStatus: req.orderStatus || o.orderStatus,
           paymentStatus: req.paymentStatus || o.paymentStatus
         } : o);
-        localStorage.setItem("cafeDemoOrders", JSON.stringify(localOrders));
+        localStorage.setItem("pinkBroccoliDemoOrders", JSON.stringify(localOrders));
         return { ok: true };
       }
     }
@@ -327,7 +333,7 @@
       const cats = ["All", ...new Set(menuItems.map(i => i.category))];
       $('categoryTabs').innerHTML = cats.map(c => `
         <button data-cat="${c}" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 border transition ${
-          selectedCategory === c ? "bg-amber-950 text-white border-amber-950" : "bg-white text-stone-700 border-stone-300"
+          selectedCategory === c ? "bg-rose-900 text-white border-rose-900 shadow-sm" : "bg-white text-rose-900 border-pink-200 hover:bg-pink-100"
         }">${c}</button>
       `).join('');
       document.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => {
@@ -347,18 +353,18 @@
       $('menuGrid').innerHTML = filtered.map(item => {
         const qty = cart[item.id] || 0;
         return `
-          <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden flex">
-            <img src="${item.image}" alt="${item.name}" class="w-28 h-28 sm:w-32 sm:h-32 object-cover shrink-0 bg-stone-200" />
+          <div class="bg-white rounded-3xl shadow-sm border border-pink-200/80 overflow-hidden flex hover:shadow-md transition">
+            <img src="${item.image}" alt="${item.name}" class="w-28 h-28 sm:w-32 sm:h-32 object-cover shrink-0 bg-pink-100" />
             <div class="p-3 flex-1 flex flex-col justify-between min-w-0">
               <div>
-                <span class="text-[10px] font-bold uppercase text-amber-700">${item.category}</span>
-                <h3 class="text-sm font-bold text-stone-900 leading-snug line-clamp-2">${item.name}</h3>
+                <span class="text-[10px] font-extrabold uppercase text-pink-600">${item.category}</span>
+                <h3 class="text-sm font-bold text-rose-950 leading-snug line-clamp-2">${item.name}</h3>
               </div>
               <div class="flex items-center justify-between pt-2">
-                <span class="text-sm font-black text-stone-900">₹${item.price}</span>
+                <span class="text-sm font-black text-rose-950">₹${item.price}</span>
                 ${qty === 0
-                  ? `<button onclick="updateQty('${item.id}', 1)" class="bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs px-3 py-1.5 rounded-xl border border-amber-300">+ Add</button>`
-                  : `<div class="flex items-center gap-2 bg-amber-950 text-white rounded-xl px-2 py-1 text-xs font-bold">
+                  ? `<button onclick="updateQty('${item.id}', 1)" class="bg-pink-100 hover:bg-pink-200 text-rose-950 font-bold text-xs px-3.5 py-1.5 rounded-xl border border-pink-300">+ Add</button>`
+                  : `<div class="flex items-center gap-2 bg-rose-900 text-white rounded-xl px-2.5 py-1 text-xs font-bold shadow-sm">
                        <button onclick="updateQty('${item.id}', -1)" class="px-1.5">−</button>
                        <span>${qty}</span>
                        <button onclick="updateQty('${item.id}', 1)" class="px-1.5">+</button>
@@ -391,7 +397,7 @@
     function updateCartBar() {
       const { count, total } = getCartSummary();
       $('floatingCartBar').classList.toggle('hidden', count === 0);
-      $('cartCountLabel').innerText = `${count} ${count === 1 ? 'Item' : 'Items'} Added`;
+      $('cartCountLabel').innerText = `${count} ${count === 1 ? 'Item' : 'Items'} Selected`;
       $('cartTotalLabel').innerText = `₹${total}`;
     }
 
@@ -400,7 +406,7 @@
       $('modalTableDisplay').innerText = $('tableSelect').value || "⚠️ Not Selected";
       $('cartItemsList').innerHTML = entries.map(i => `
         <div class="py-2 flex items-center justify-between">
-          <div><p class="font-bold text-stone-800">${i.name}</p><span class="text-stone-500">₹${i.price} × ${i.qty}</span></div>
+          <div><p class="font-bold text-rose-950">${i.name}</p><span class="text-rose-700/70">₹${i.price} × ${i.qty}</span></div>
           <span class="font-bold">₹${i.lineTotal}</span>
         </div>
       `).join('');
@@ -447,7 +453,7 @@
       } catch (e) {
         alert("Error placing order.");
       } finally {
-        btn.disabled = false; btn.innerText = "✅ Confirm & Place Order";
+        btn.disabled = false; btn.innerText = "💖 Confirm & Place Order";
       }
     }
 
@@ -506,16 +512,16 @@
       }
 
       if (!allOrders.length) {
-        $('staffOrdersList').innerHTML = `<p class="text-stone-400 text-xs text-center py-8 col-span-full">No orders yet.</p>`;
+        $('staffOrdersList').innerHTML = `<p class="text-rose-400 text-xs text-center py-8 col-span-full">No orders yet.</p>`;
         return;
       }
 
       $('staffOrdersList').innerHTML = allOrders.map(o => `
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-pink-200 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between border-b border-pink-100 pb-2">
             <div>
-              <span class="bg-amber-950 text-white font-bold px-2 py-0.5 rounded">${o.tableNo}</span>
-              <span class="font-mono font-bold text-stone-700 ml-1.5">${o.orderId}</span>
+              <span class="bg-rose-900 text-white font-bold px-2.5 py-0.5 rounded-lg">${o.tableNo}</span>
+              <span class="font-mono font-bold text-rose-900 ml-1.5">${o.orderId}</span>
             </div>
             <span class="text-[11px] text-stone-400">${o.timestamp}</span>
           </div>
@@ -524,23 +530,23 @@
             ${o.items.map(it => `<div class="flex justify-between"><span><b>${it.qty}×</b> ${it.name}</span><span>₹${it.lineTotal}</span></div>`).join('')}
           </div>
 
-          <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+          <div class="flex items-center justify-between pt-2 border-t border-pink-100">
             <div>
-              <span class="px-2 py-0.5 rounded font-bold text-[10px] ${o.orderStatus === 'Served' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${o.orderStatus}</span>
-              <span class="px-2 py-0.5 rounded font-bold text-[10px] ml-1 ${o.paymentStatus === 'Paid' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-700'}">${o.paymentStatus}</span>
+              <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${o.orderStatus === 'Served' ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-rose-800'}">${o.orderStatus}</span>
+              <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ml-1 ${o.paymentStatus === 'Paid' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-700'}">${o.paymentStatus}</span>
             </div>
             <span class="text-sm font-black">₹${o.total}</span>
           </div>
 
           <div class="flex gap-2 pt-1">
             ${o.orderStatus !== 'Served'
-              ? `<button onclick="changeStatus('${o.orderId}', 'Served', null)" class="flex-1 py-2 bg-amber-600 text-white font-bold rounded-xl">👨‍🍳 Mark Ready / Served</button>`
+              ? `<button onclick="changeStatus('${o.orderId}', 'Served', null)" class="flex-1 py-2 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl">👨‍🍳 Mark Ready</button>`
               : ''}
             ${isBilling && o.paymentStatus !== 'Paid'
-              ? `<button onclick="changeStatus('${o.orderId}', null, 'Paid')" class="flex-1 py-2 bg-emerald-600 text-white font-bold rounded-xl">💵 Mark Paid</button>`
+              ? `<button onclick="changeStatus('${o.orderId}', null, 'Paid')" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">💵 Mark Paid</button>`
               : ''}
             ${isBilling
-              ? `<button onclick="openReceipt('${o.orderId}')" class="px-3 py-2 bg-stone-800 text-white font-bold rounded-xl">🧾 Bill</button>`
+              ? `<button onclick="openReceipt('${o.orderId}')" class="px-3 py-2 bg-rose-950 text-white font-bold rounded-xl">🧾 Bill</button>`
               : ''}
           </div>
         </div>
@@ -578,10 +584,10 @@
         const fullUrl = `${base}?table=${t}`;
         const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(fullUrl)}`;
         return `
-          <div class="border-2 border-amber-900 rounded-2xl p-3 text-center bg-white space-y-1.5">
-            <span class="bg-amber-950 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">TABLE ${idx + 1}</span>
-            <img src="${qrApi}" alt="QR Table ${idx + 1}" class="w-32 h-32 mx-auto" />
-            <p class="text-[10px] font-bold text-stone-700">Scan to Order Food</p>
+          <div class="border-2 border-pink-400 rounded-2xl p-3 text-center bg-pink-50/40 space-y-1.5">
+            <span class="bg-rose-900 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">TABLE ${idx + 1}</span>
+            <img src="${qrApi}" alt="QR Table ${idx + 1}" class="w-32 h-32 mx-auto rounded-lg bg-white p-1" />
+            <p class="text-[10px] font-bold text-rose-900">Pink Broccoli Cafe • Scan to Order</p>
           </div>
         `;
       }).join('');
