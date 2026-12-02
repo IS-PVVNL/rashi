@@ -9,41 +9,25 @@
     * { -webkit-tap-highlight-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @media print {
-      body * { visibility: hidden; }
-      #printSection, #printSection * { visibility: visible; }
-      #printSection { position: fixed; inset: 0; background: white; padding: 16px; overflow: visible; }
-    }
   </style>
 </head>
 <body class="bg-[#FFF5F8] text-stone-800 font-sans min-h-screen pb-24">
 
-  <!-- TOP HEADER (Inbuilt Custom Pink Broccoli Cafe Logo) -->
+  <!-- TOP HEADER -->
   <header class="bg-white border-b-2 border-pink-200 px-4 py-2.5 shadow-xs sticky top-0 z-40 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <!-- Custom SVG Logo (No external file needed) -->
-      <div class="w-11 h-11 rounded-full bg-pink-100 border-2 border-pink-400 flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
-        <svg viewBox="0 0 100 100" class="w-10 h-10">
+      <!-- Exact Original Logo from Google Drive -->
+      <div class="w-12 h-12 rounded-full bg-pink-50 border-2 border-pink-300 flex items-center justify-center shrink-0 shadow-xs overflow-hidden relative">
+        <img id="headerLogoImg" alt="Pink Broccoli Cafe" class="w-full h-full object-cover hidden" />
+        <svg id="fallbackSvgLogo" viewBox="0 0 100 100" class="w-10 h-10">
           <circle cx="50" cy="50" r="48" fill="#FCE7F3"/>
-          <!-- Stem -->
           <path d="M40 56 Q42 74 45 78 L55 78 Q58 74 60 56 Z" fill="#D9E8A3" stroke="#881337" stroke-width="2.5"/>
-          <!-- Pink Broccoli Florets -->
           <circle cx="35" cy="44" r="14" fill="#F9A8D4" stroke="#881337" stroke-width="2.5"/>
           <circle cx="50" cy="36" r="16" fill="#F472B6" stroke="#881337" stroke-width="2.5"/>
           <circle cx="65" cy="44" r="14" fill="#F9A8D4" stroke="#881337" stroke-width="2.5"/>
-          <circle cx="43" cy="48" r="12" fill="#FBCFE8"/>
-          <circle cx="57" cy="48" r="12" fill="#FBCFE8"/>
-          <!-- Cute Bow -->
           <path d="M62 24 L74 18 L72 30 Z" fill="#EC4899" stroke="#881337" stroke-width="2"/>
           <path d="M62 24 L54 16 L52 28 Z" fill="#EC4899" stroke="#881337" stroke-width="2"/>
-          <circle cx="62" cy="24" r="3.5" fill="#FCE7F3" stroke="#881337" stroke-width="1.5"/>
-          <!-- Cute Face -->
-          <circle cx="45" cy="63" r="2.2" fill="#881337"/>
-          <path d="M53 61 L57 63 L53 65" fill="none" stroke="#881337" stroke-width="2" stroke-linecap="round"/>
-          <path d="M48 67 Q50 70 52 67" fill="none" stroke="#881337" stroke-width="2" stroke-linecap="round"/>
-          <!-- Pink Cup -->
           <path d="M32 72 L68 72 L63 88 Q50 92 37 88 Z" fill="#F472B6" stroke="#881337" stroke-width="2.5"/>
-          <path d="M47 78 C47 75 50 75 50 78 C50 75 53 75 53 78 C53 81 50 83 50 83 C50 83 47 81 47 78 Z" fill="#FFF"/>
         </svg>
       </div>
       <div>
@@ -53,6 +37,7 @@
     </div>
     <div class="flex items-center gap-2">
       <button id="customerViewBtn" class="hidden bg-pink-100 hover:bg-pink-200 text-[#9D224D] text-xs font-bold px-3.5 py-2 rounded-xl border border-pink-200">🍽️ Menu</button>
+      <button id="dashboardViewBtn" class="hidden bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs">📊 Panel</button>
       <button id="staffPortalBtn" class="bg-pink-50 hover:bg-pink-100 text-[#9D224D] text-xs font-bold px-3.5 py-2 rounded-xl border border-pink-300">
         🔐 Staff Login
       </button>
@@ -65,9 +50,12 @@
 
     <!-- TABLE SELECTION BANNER -->
     <div class="bg-gradient-to-r from-pink-100/80 via-white to-pink-100/80 rounded-3xl shadow-xs border border-pink-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <span class="text-xs font-extrabold uppercase tracking-wider text-pink-600 block">Welcome to Pink Broccoli Cafe 🎀</span>
-        <p class="text-xs text-stone-600 mt-0.5">Choose your table number below to start ordering</p>
+      <div class="flex items-center gap-3">
+        <img id="bannerLogoImg" alt="Pink Broccoli Cafe" class="hidden w-16 h-16 rounded-2xl object-cover border-2 border-pink-200 bg-white shrink-0 shadow-xs" />
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-pink-600 block">Welcome to Pink Broccoli Cafe 🎀</span>
+          <p class="text-xs text-stone-600 mt-0.5">Choose your table number below to start ordering</p>
+        </div>
       </div>
       <div class="flex items-center gap-2">
         <select id="tableSelect" class="border-2 border-pink-400 bg-white text-[#9D224D] font-extrabold text-sm rounded-2xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-pink-300">
@@ -86,7 +74,7 @@
       </div>
     </div>
 
-    <!-- ACTIVE ORDER LIVE TRACKER (Auto-refreshes every 2.5s) -->
+    <!-- ACTIVE ORDER LIVE TRACKER -->
     <div id="liveOrderTracker" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2 shadow-xs">
       <div class="flex items-center justify-between">
         <div>
@@ -231,7 +219,7 @@
         <p class="text-center text-[10px] pt-2">Thank you! Visit again 🎀</p>
       </div>
       <div class="flex gap-2 pt-1">
-        <button onclick="printTarget('receiptBody')" class="flex-1 py-2 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-xs font-bold">🖨️ Print Bill</button>
+        <button id="printBillBtn" class="flex-1 py-2 bg-pink-500 hover:bg-pink-600 text-white rounded-xl text-xs font-bold">🖨️ Print Bill</button>
         <button id="closeReceiptBtn" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold">Close</button>
       </div>
     </div>
@@ -246,7 +234,7 @@
           <p class="text-[11px] text-stone-500">Print and place on each café table for direct ordering</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="printTarget('qrGridPrint')" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🖨️ Print All QRs</button>
+          <button id="printAllQrBtn" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">🖨️ Print All QRs</button>
           <button id="closeQrGenBtn" class="text-stone-400 hover:text-stone-700 font-bold px-2">✕</button>
         </div>
       </div>
@@ -263,11 +251,9 @@
     </div>
   </div>
 
-  <!-- HIDDEN PRINT CONTAINER -->
-  <div id="printSection" class="hidden"></div>
-
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx0OhsPDZd-ab-8U2igTmZHgMzuKlrMdH0mX5syiKNKEQTuwvkSH27bwyLYVK33m2XCuw/exec";
+    const DRIVE_LOGO_ID = "1QInK3XGUfKqryzc8JHg8hi9zJ6_aMart";
 
     const DEFAULT_MENU = [
       { id: "M1", name: "Strawberry Rose Cold Coffee", category: "Beverages", price: 140, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=300&q=75" },
@@ -287,11 +273,37 @@
     let selectedCategory = "All";
     let staffSession = null;
     let allOrders = [];
+    let currentReceiptOrder = null;
     let lastKnownOrderCount = -1;
     let autoRefreshTimer = null;
     let isFetchingOrders = false;
 
     const $ = id => document.getElementById(id);
+
+    function initOriginalLogo() {
+      const sources = [];
+      if (DRIVE_LOGO_ID.trim()) {
+        sources.push(`https://lh3.googleusercontent.com/d/${DRIVE_LOGO_ID.trim()}=w400`);
+        sources.push(`https://drive.google.com/thumbnail?id=${DRIVE_LOGO_ID.trim()}&sz=w400`);
+      }
+      sources.push("logo.png", "logo.jpg");
+
+      let idx = 0;
+      const tester = new Image();
+      tester.onload = () => {
+        $('headerLogoImg').src = sources[idx];
+        $('headerLogoImg').classList.remove('hidden');
+        $('fallbackSvgLogo').classList.add('hidden');
+        $('bannerLogoImg').src = sources[idx];
+        $('bannerLogoImg').classList.remove('hidden');
+        $('bannerLogoImg').classList.add('sm:block');
+      };
+      tester.onerror = () => {
+        idx++;
+        if (idx < sources.length) tester.src = sources[idx];
+      };
+      tester.src = sources[0];
+    }
 
     function formatShortTime(ts) {
       if (!ts) return "";
@@ -415,7 +427,8 @@
 
     function updateCartBar() {
       const { count, total } = getCartSummary();
-      $('floatingCartBar').classList.toggle('hidden', count === 0);
+      const onCustomerView = !$('customerView').classList.contains('hidden');
+      $('floatingCartBar').classList.toggle('hidden', count === 0 || !onCustomerView);
       $('cartCountLabel').innerText = `${count} ${count === 1 ? 'Item' : 'Items'} Selected`;
       $('cartTotalLabel').innerText = `₹${total}`;
     }
@@ -491,7 +504,30 @@
       } catch (e) {}
     }
 
-    // ==================== STAFF / KITCHEN / BILLING (INSTANT SYNC) ====================
+    // ==================== PERSISTENT STAFF SESSION ====================
+    function activateStaffSession(userObj) {
+      staffSession = userObj;
+      sessionStorage.setItem("pinkBroccoliStaffSession", JSON.stringify(userObj));
+      lastKnownOrderCount = -1;
+
+      $('loginModal').classList.add('hidden');
+      $('customerView').classList.add('hidden');
+      $('floatingCartBar').classList.add('hidden');
+      $('staffDashboard').classList.remove('hidden');
+      $('staffPortalBtn').classList.add('hidden');
+      $('dashboardViewBtn').classList.add('hidden');
+      $('customerViewBtn').classList.remove('hidden');
+      $('staffLogoutBtn').classList.remove('hidden');
+
+      const isBilling = staffSession.role === "Counter" || staffSession.role === "Admin";
+      $('staffRoleBadge').innerText = `${staffSession.role} Panel`;
+      $('staffDashTitle').innerText = isBilling ? "Billing Counter & Live Revenue" : "Kitchen Display System (KDS)";
+      $('revenueCards').classList.toggle('hidden', !isBilling);
+      $('openQrGenBtn').classList.toggle('hidden', !isBilling);
+      loadStaffOrders(true, false);
+      startAutoPolling();
+    }
+
     async function handleStaffLogin() {
       const u = $('staffUser').value.trim(), p = $('staffPass').value.trim();
       const btn = $('doStaffLoginBtn');
@@ -504,23 +540,7 @@
           $('staffLoginErr').classList.remove('hidden');
           return;
         }
-        staffSession = res.user;
-        lastKnownOrderCount = -1;
-        $('loginModal').classList.add('hidden');
-        $('customerView').classList.add('hidden');
-        $('floatingCartBar').classList.add('hidden');
-        $('staffDashboard').classList.remove('hidden');
-        $('staffPortalBtn').classList.add('hidden');
-        $('customerViewBtn').classList.remove('hidden');
-        $('staffLogoutBtn').classList.remove('hidden');
-
-        const isBilling = staffSession.role === "Counter" || staffSession.role === "Admin";
-        $('staffRoleBadge').innerText = `${staffSession.role} Panel`;
-        $('staffDashTitle').innerText = isBilling ? "Billing Counter & Live Revenue" : "Kitchen Display System (KDS)";
-        $('revenueCards').classList.toggle('hidden', !isBilling);
-        $('openQrGenBtn').classList.toggle('hidden', !isBilling);
-        await loadStaffOrders(true);
-        startAutoPolling();
+        activateStaffSession(res.user);
       } finally {
         btn.disabled = false; btn.innerText = "Sign In";
       }
@@ -623,6 +643,7 @@
     window.openReceipt = function(orderId) {
       const o = allOrders.find(x => x.orderId === orderId);
       if (!o) return;
+      currentReceiptOrder = o;
       $('receiptMeta').innerHTML = `
         <div>Order: <b>${o.orderId}</b> | Table: <b>${o.tableNo}</b></div>
         <div>Customer: ${o.customerName} | ${formatShortTime(o.timestamp)}</div>
@@ -637,6 +658,82 @@
       `;
       $('receiptModal').classList.remove('hidden');
     };
+
+    // SINGLE-PAGE PRINT (Mobile & Desktop)
+    function openCleanPrintWindow(title, bodyHtml) {
+      const win = window.open("", "_blank", "width=800,height=700");
+      if (!win) {
+        alert("Please allow pop-ups in your browser to print.");
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>${title}</title>
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+          <style>
+            body { font-family: system-ui, -apple-system, sans-serif; margin: 16px; color: #111; }
+            .receipt { max-width: 300px; margin: 0 auto; font-family: monospace; font-size: 13px; }
+            .center { text-align: center; }
+            .line { border-top: 1px dashed #666; margin: 8px 0; }
+            .row { display: flex; justify-content: space-between; margin: 4px 0; }
+            .right { text-align: right; }
+            .qr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; max-width: 650px; margin: 0 auto; }
+            .qr-card { border: 2px solid #f472b6; border-radius: 14px; padding: 12px; text-align: center; break-inside: avoid; }
+            .badge { background: #ec4899; color: #fff; font-weight: bold; font-size: 12px; padding: 3px 10px; border-radius: 99px; display: inline-block; }
+            @media print { @page { margin: 10mm; } }
+          </style>
+        </head>
+        <body>${bodyHtml}</body>
+        </html>
+      `);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { win.print(); }, 450);
+    }
+
+    function printSingleBill() {
+      const o = currentReceiptOrder;
+      if (!o) return;
+      const html = `
+        <div class="receipt">
+          <div class="center">
+            <h3 style="margin:0;">PINK BROCCOLI CAFE</h3>
+            <small>Tax Invoice / Customer Receipt</small>
+          </div>
+          <div class="line"></div>
+          <div>Order: <b>${o.orderId}</b> | Table: <b>${o.tableNo}</b></div>
+          <div>Customer: ${o.customerName} | ${formatShortTime(o.timestamp)}</div>
+          <div class="line"></div>
+          ${o.items.map(i => `<div class="row"><span>${i.name} x${i.qty}</span><span>₹${i.lineTotal}</span></div>`).join('')}
+          <div class="line"></div>
+          <div class="right">Subtotal: ₹${o.subtotal}</div>
+          <div class="right">GST (5%): ₹${o.gst}</div>
+          <div class="right" style="font-size:15px;font-weight:bold;margin-top:4px;">TOTAL: ₹${o.total} (${o.paymentStatus})</div>
+          <div class="line"></div>
+          <div class="center"><small>Thank you! Visit again 💕</small></div>
+        </div>
+      `;
+      openCleanPrintWindow(`Bill_${o.orderId}`, html);
+    }
+
+    function printAllTableQRs() {
+      const base = $('baseUrlInput').value.trim().split('?')[0];
+      const tables = ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"];
+      const cards = tables.map((t, idx) => {
+        const fullUrl = `${base}?table=${t}`;
+        const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(fullUrl)}`;
+        return `
+          <div class="qr-card">
+            <div class="badge">TABLE ${idx + 1}</div>
+            <div style="margin:8px 0;"><img src="${qrApi}" width="140" height="140" /></div>
+            <div style="font-size:11px;font-weight:bold;color:#9d224d;">Pink Broccoli Cafe • Scan to Order</div>
+          </div>
+        `;
+      }).join('');
+      openCleanPrintWindow("Pink_Broccoli_Table_QRs", `<div class="qr-grid">${cards}</div>`);
+    }
 
     function renderTableQRs() {
       const base = $('baseUrlInput').value.trim().split('?')[0];
@@ -654,15 +751,7 @@
       }).join('');
     }
 
-    window.printTarget = function(elementId) {
-      const el = $(elementId);
-      if (!el) return;
-      $('printSection').innerHTML = el.outerHTML;
-      $('printSection').classList.remove('hidden');
-      window.print();
-      $('printSection').classList.add('hidden');
-    };
-
+    // Event Listeners
     $('menuSearchInput').addEventListener('input', renderMenu);
     $('openCartBtn').addEventListener('click', openCartModal);
     $('closeCartBtn').addEventListener('click', () => $('cartModal').classList.add('hidden'));
@@ -674,6 +763,7 @@
     $('doStaffLoginBtn').addEventListener('click', handleStaffLogin);
     $('staffPass').addEventListener('keydown', e => { if (e.key === 'Enter') handleStaffLogin(); });
     $('refreshOrdersBtn').addEventListener('click', () => loadStaffOrders(false, true));
+    $('printBillBtn').addEventListener('click', printSingleBill);
     $('closeReceiptBtn').addEventListener('click', () => $('receiptModal').classList.add('hidden'));
 
     $('openQrGenBtn').addEventListener('click', () => {
@@ -681,26 +771,47 @@
       renderTableQRs();
       $('qrGenModal').classList.remove('hidden');
     });
+    $('printAllQrBtn').addEventListener('click', printAllTableQRs);
     $('regenQrBtn').addEventListener('click', renderTableQRs);
     $('closeQrGenBtn').addEventListener('click', () => $('qrGenModal').classList.add('hidden'));
 
     $('customerViewBtn').addEventListener('click', () => {
       $('staffDashboard').classList.add('hidden');
       $('customerView').classList.remove('hidden');
+      $('customerViewBtn').classList.add('hidden');
+      $('dashboardViewBtn').classList.remove('hidden');
       updateCartBar();
+    });
+    $('dashboardViewBtn').addEventListener('click', () => {
+      $('customerView').classList.add('hidden');
+      $('floatingCartBar').classList.add('hidden');
+      $('staffDashboard').classList.remove('hidden');
+      $('dashboardViewBtn').classList.add('hidden');
+      $('customerViewBtn').classList.remove('hidden');
+      loadStaffOrders(false, false);
     });
     $('staffLogoutBtn').addEventListener('click', () => {
       staffSession = null;
+      sessionStorage.removeItem("pinkBroccoliStaffSession");
       if (autoRefreshTimer) clearInterval(autoRefreshTimer);
       $('staffDashboard').classList.add('hidden');
       $('customerView').classList.remove('hidden');
       $('staffPortalBtn').classList.remove('hidden');
       $('customerViewBtn').classList.add('hidden');
+      $('dashboardViewBtn').classList.add('hidden');
       $('staffLogoutBtn').classList.add('hidden');
       updateCartBar();
     });
 
+    // Boot Sequence: Restore saved login session if tab was refreshed
+    initOriginalLogo();
     initMenu();
+    try {
+      const savedSess = JSON.parse(sessionStorage.getItem("pinkBroccoliStaffSession"));
+      if (savedSess && savedSess.username) {
+        activateStaffSession(savedSess);
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>
