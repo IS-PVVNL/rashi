@@ -18,11 +18,34 @@
 </head>
 <body class="bg-[#FFF5F8] text-stone-800 font-sans min-h-screen pb-24">
 
-  <!-- TOP HEADER (Soft Pastel Pink Theme) -->
+  <!-- TOP HEADER (Inbuilt Custom Pink Broccoli Cafe Logo) -->
   <header class="bg-white border-b-2 border-pink-200 px-4 py-2.5 shadow-xs sticky top-0 z-40 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <img id="headerLogo" src="logo.png" alt="Pink Broccoli Cafe" class="w-11 h-11 rounded-full object-cover bg-pink-50 p-0.5 border-2 border-pink-300 shadow-xs" />
-      <div id="fallbackLogo" class="hidden w-11 h-11 rounded-full bg-pink-100 text-pink-600 items-center justify-center font-black text-xl border-2 border-pink-300">🥦</div>
+      <!-- Custom SVG Logo (No external file needed) -->
+      <div class="w-11 h-11 rounded-full bg-pink-100 border-2 border-pink-400 flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+        <svg viewBox="0 0 100 100" class="w-10 h-10">
+          <circle cx="50" cy="50" r="48" fill="#FCE7F3"/>
+          <!-- Stem -->
+          <path d="M40 56 Q42 74 45 78 L55 78 Q58 74 60 56 Z" fill="#D9E8A3" stroke="#881337" stroke-width="2.5"/>
+          <!-- Pink Broccoli Florets -->
+          <circle cx="35" cy="44" r="14" fill="#F9A8D4" stroke="#881337" stroke-width="2.5"/>
+          <circle cx="50" cy="36" r="16" fill="#F472B6" stroke="#881337" stroke-width="2.5"/>
+          <circle cx="65" cy="44" r="14" fill="#F9A8D4" stroke="#881337" stroke-width="2.5"/>
+          <circle cx="43" cy="48" r="12" fill="#FBCFE8"/>
+          <circle cx="57" cy="48" r="12" fill="#FBCFE8"/>
+          <!-- Cute Bow -->
+          <path d="M62 24 L74 18 L72 30 Z" fill="#EC4899" stroke="#881337" stroke-width="2"/>
+          <path d="M62 24 L54 16 L52 28 Z" fill="#EC4899" stroke="#881337" stroke-width="2"/>
+          <circle cx="62" cy="24" r="3.5" fill="#FCE7F3" stroke="#881337" stroke-width="1.5"/>
+          <!-- Cute Face -->
+          <circle cx="45" cy="63" r="2.2" fill="#881337"/>
+          <path d="M53 61 L57 63 L53 65" fill="none" stroke="#881337" stroke-width="2" stroke-linecap="round"/>
+          <path d="M48 67 Q50 70 52 67" fill="none" stroke="#881337" stroke-width="2" stroke-linecap="round"/>
+          <!-- Pink Cup -->
+          <path d="M32 72 L68 72 L63 88 Q50 92 37 88 Z" fill="#F472B6" stroke="#881337" stroke-width="2.5"/>
+          <path d="M47 78 C47 75 50 75 50 78 C50 75 53 75 53 78 C53 81 50 83 50 83 C50 83 47 81 47 78 Z" fill="#FFF"/>
+        </svg>
+      </div>
       <div>
         <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight text-[#9D224D]">Pink Broccoli Cafe</h1>
         <p id="subHeaderText" class="text-[11px] font-medium text-pink-500">Fresh Bites • Sweet Sips • Order at Table</p>
@@ -42,12 +65,9 @@
 
     <!-- TABLE SELECTION BANNER -->
     <div class="bg-gradient-to-r from-pink-100/80 via-white to-pink-100/80 rounded-3xl shadow-xs border border-pink-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <img id="bannerLogo" src="logo.png" alt="Logo" class="hidden sm:block w-14 h-14 rounded-2xl object-cover border-2 border-pink-200 bg-white shrink-0 shadow-xs" />
-        <div>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-pink-600 block">Welcome to Pink Broccoli Cafe 🎀</span>
-          <p class="text-xs text-stone-600 mt-0.5">Choose your table number below to start ordering</p>
-        </div>
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-pink-600 block">Welcome to Pink Broccoli Cafe 🎀</span>
+        <p class="text-xs text-stone-600 mt-0.5">Choose your table number below to start ordering</p>
       </div>
       <div class="flex items-center gap-2">
         <select id="tableSelect" class="border-2 border-pink-400 bg-white text-[#9D224D] font-extrabold text-sm rounded-2xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-pink-300">
@@ -66,11 +86,11 @@
       </div>
     </div>
 
-    <!-- ACTIVE ORDER LIVE TRACKER (Auto-refreshes every 5s) -->
+    <!-- ACTIVE ORDER LIVE TRACKER (Auto-refreshes every 2.5s) -->
     <div id="liveOrderTracker" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2 shadow-xs">
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-xs font-bold text-emerald-900">✅ Order Sent to Kitchen! <span class="text-[10px] font-normal text-emerald-600">(Live Auto-Sync)</span></span>
+          <span class="text-xs font-bold text-emerald-900">✅ Order Sent to Kitchen! <span class="text-[10px] font-normal text-emerald-600">(Live Sync)</span></span>
           <p class="text-[11px] text-emerald-700">Order ID: <b id="trackedOrderId"></b> • <span id="trackedTable"></span></p>
         </div>
         <button id="refreshTrackBtn" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl font-semibold">↻ Refresh</button>
@@ -131,21 +151,19 @@
   <div id="loginModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-5 space-y-4 border-2 border-pink-200">
       <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <img id="loginLogo" src="logo.png" class="w-9 h-9 rounded-full object-cover border border-pink-300" />
-          <h3 class="text-base font-extrabold text-[#9D224D]">Staff Portal Login</h3>
-        </div>
+        <h3 class="text-base font-extrabold text-[#9D224D]">🔐 Staff Portal Login</h3>
         <button id="closeLoginBtn" class="text-stone-400 hover:text-stone-700 font-bold px-2">✕</button>
       </div>
       <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3 text-[11px] text-[#9D224D] space-y-0.5">
-        <p class="font-bold">Staff Credentials:</p>
+        <p class="font-bold">Available Staff Logins:</p>
         <p>• Kitchen Staff: <b>kitchen</b> / <b>1234</b></p>
         <p>• Billing Counter: <b>counter</b> / <b>1234</b></p>
+        <p>• Cafe Manager: <b>admin</b> / <b>admin123</b></p>
       </div>
       <div class="space-y-2.5 text-xs">
         <div>
           <label class="font-semibold text-stone-600 block mb-1">Username</label>
-          <input type="text" id="staffUser" placeholder="kitchen or counter" class="w-full border border-pink-200 rounded-xl px-3 py-2.5 bg-pink-50/30 focus:outline-none focus:border-pink-400" />
+          <input type="text" id="staffUser" placeholder="kitchen / counter / admin" class="w-full border border-pink-200 rounded-xl px-3 py-2.5 bg-pink-50/30 focus:outline-none focus:border-pink-400" />
         </div>
         <div>
           <label class="font-semibold text-stone-600 block mb-1">Password</label>
@@ -164,7 +182,7 @@
         <div class="flex items-center gap-2">
           <span id="staffRoleBadge" class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-pink-100 text-[#9D224D]"></span>
           <span id="liveSyncBadge" class="text-[10px] font-semibold text-emerald-600 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Auto-Refresh ON (5s)
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Auto-Sync (2.5s)
           </span>
         </div>
         <h2 id="staffDashTitle" class="text-base font-extrabold text-stone-800 mt-1">Live Orders Panel</h2>
@@ -173,8 +191,8 @@
         <button id="openQrGenBtn" class="hidden bg-pink-100 hover:bg-pink-200 text-[#9D224D] text-xs font-bold px-3.5 py-2 rounded-xl border border-pink-300">
           📱 Table QR Codes
         </button>
-        <button id="refreshOrdersBtn" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs">
-          ↻ Refresh Now
+        <button id="refreshOrdersBtn" class="bg-pink-500 hover:bg-pink-600 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs">
+          ↻ Refresh
         </button>
       </div>
     </div>
@@ -271,30 +289,9 @@
     let allOrders = [];
     let lastKnownOrderCount = -1;
     let autoRefreshTimer = null;
+    let isFetchingOrders = false;
 
     const $ = id => document.getElementById(id);
-
-    // Auto-detect logo extension (.png -> .jpg -> .jpeg -> fallback emoji)
-    function setupLogoFallbacks() {
-      const candidates = ["logo.png", "logo.jpg", "logo.jpeg"];
-      let idx = 0;
-      const testImg = new Image();
-      testImg.onload = () => {
-        ['headerLogo', 'bannerLogo', 'loginLogo'].forEach(id => { if ($(id)) $(id).src = candidates[idx]; });
-      };
-      testImg.onerror = () => {
-        idx++;
-        if (idx < candidates.length) {
-          testImg.src = candidates[idx];
-        } else {
-          if ($('headerLogo')) $('headerLogo').classList.add('hidden');
-          if ($('bannerLogo')) $('bannerLogo').classList.add('hidden');
-          if ($('loginLogo')) $('loginLogo').classList.add('hidden');
-          if ($('fallbackLogo')) { $('fallbackLogo').classList.remove('hidden'); $('fallbackLogo').classList.add('flex'); }
-        }
-      };
-      testImg.src = candidates[0];
-    }
 
     function formatShortTime(ts) {
       if (!ts) return "";
@@ -331,6 +328,7 @@
     async function backendCall(payload) {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
+        cache: "no-store",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
@@ -493,7 +491,7 @@
       } catch (e) {}
     }
 
-    // ==================== STAFF / KITCHEN / BILLING (ZERO-LAG + AUTO-REFRESH) ====================
+    // ==================== STAFF / KITCHEN / BILLING (INSTANT SYNC) ====================
     async function handleStaffLogin() {
       const u = $('staffUser').value.trim(), p = $('staffPass').value.trim();
       const btn = $('doStaffLoginBtn');
@@ -580,20 +578,26 @@
       `).join('');
     }
 
-    async function loadStaffOrders(isInitial = false) {
+    async function loadStaffOrders(isInitial = false, manualClick = false) {
+      if (isFetchingOrders) return;
+      isFetchingOrders = true;
+      const btn = $('refreshOrdersBtn');
+      if (manualClick && btn) { btn.innerText = "⏳ Syncing..."; btn.disabled = true; }
       try {
         const res = await backendCall({ action: "getOrders" });
         if (!res.ok) return;
         if (!isInitial && lastKnownOrderCount !== -1 && res.orders.length > lastKnownOrderCount) {
-          playChime(); // Play soft chime when a new order arrives
+          playChime();
         }
         lastKnownOrderCount = res.orders.length;
         allOrders = res.orders;
         renderStaffDashboard();
-      } catch (e) {}
+      } catch (e) {} finally {
+        isFetchingOrders = false;
+        if (manualClick && btn) { btn.innerText = "↻ Refresh"; btn.disabled = false; }
+      }
     }
 
-    // Instant UI update first, sync to Google Sheet in background (zero lag!)
     window.changeStatus = function(orderId, orderStatus, paymentStatus) {
       allOrders = allOrders.map(o => o.orderId === orderId ? {
         ...o,
@@ -609,11 +613,11 @@
       autoRefreshTimer = setInterval(() => {
         if (document.hidden) return;
         if (staffSession && !$('staffDashboard').classList.contains('hidden')) {
-          loadStaffOrders(false);
+          loadStaffOrders(false, false);
         } else if (!$('liveOrderTracker').classList.contains('hidden')) {
           refreshCustomerTrack();
         }
-      }, 5000); // Auto-refreshes every 5 seconds
+      }, 2500);
     }
 
     window.openReceipt = function(orderId) {
@@ -669,7 +673,7 @@
     $('closeLoginBtn').addEventListener('click', () => $('loginModal').classList.add('hidden'));
     $('doStaffLoginBtn').addEventListener('click', handleStaffLogin);
     $('staffPass').addEventListener('keydown', e => { if (e.key === 'Enter') handleStaffLogin(); });
-    $('refreshOrdersBtn').addEventListener('click', () => loadStaffOrders(false));
+    $('refreshOrdersBtn').addEventListener('click', () => loadStaffOrders(false, true));
     $('closeReceiptBtn').addEventListener('click', () => $('receiptModal').classList.add('hidden'));
 
     $('openQrGenBtn').addEventListener('click', () => {
@@ -696,7 +700,6 @@
       updateCartBar();
     });
 
-    setupLogoFallbacks();
     initMenu();
   </script>
 </body>
